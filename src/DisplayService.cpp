@@ -6,8 +6,7 @@ DisplayService::DisplayService()
       ready(false),
       hasObservation(false),
       observationValue(0),
-      hasDisplayValue(false),
-      displayValue(0)
+      hasReceivedMessage(false)
 {
 }
 
@@ -62,10 +61,10 @@ void DisplayService::showObservation(const SensorData &data)
     render();
 }
 
-void DisplayService::showDisplayValue(int value)
+void DisplayService::showReceivedMessage(const String &text)
 {
-    displayValue = value;
-    hasDisplayValue = true;
+    receivedMessage = text;
+    hasReceivedMessage = true;
 
     render();
 }
@@ -105,30 +104,46 @@ void DisplayService::render()
     else
     {
         display.setCursor(0, 24);
-        display.println("En attente...");
+        display.println("Mesure en attente...");
     }
 
-    // Zone basse : valeur reçue de Grafana + icône
     display.drawLine(0, 45, OLED_WIDTH, 45, SSD1306_WHITE);
 
-    display.drawBitmap(0, 47, iconButton, ICON_BUTTON_WIDTH, ICON_BUTTON_HEIGHT, SSD1306_WHITE);
-
-    display.setTextSize(2);
-    display.setCursor(22, 47);
-    if (hasDisplayValue)
+    // Zone basse : deux états distincts
+    if (!hasReceivedMessage)
     {
-        display.print(displayValue);
+        // État "En attente" : aucun message valide reçu, pas d'icône.
+        display.setCursor(0, 52);
+        display.print("En attente...");
     }
     else
     {
-        display.print("--");
-    }
+        // État "Message reçu" : icône + texte sur deux lignes au plus.
+        display.drawBitmap(0, 47, iconActivity, ICON_ACTIVITY_WIDTH, ICON_ACTIVITY_HEIGHT, SSD1306_WHITE);
 
-    display.setTextSize(1);
-    display.setCursor(70, 47);
-    display.print("Valeur");
-    display.setCursor(70, 56);
-    display.print("Grafana");
+        String line1 = receivedMessage;
+        String line2 = "";
+
+        if (receivedMessage.length() > DISPLAY_LINE_CHARS)
+        {
+            // Coupe au dernier espace de la première ligne, sinon à la limite.
+            int split = receivedMessage.lastIndexOf(' ', DISPLAY_LINE_CHARS);
+            if (split <= 0)
+            {
+                split = DISPLAY_LINE_CHARS;
+            }
+
+            line1 = receivedMessage.substring(0, split);
+            line2 = receivedMessage.substring(split);
+            line1.trim();
+            line2.trim();
+        }
+
+        display.setCursor(20, 47);
+        display.print(line1);
+        display.setCursor(20, 56);
+        display.print(line2);
+    }
 
     display.display();
 }
