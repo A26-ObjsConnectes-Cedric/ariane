@@ -33,7 +33,7 @@
 #define WIFI_AP_PASSWORD "ariane1234"       
 #define WIFI_RECONNECT_INTERVAL_MS 5000     
 #define WIFI_CONNECT_TIMEOUT_S 10           
-#define WIFI_PORTAL_DELAY_MS 60000          /
+#define WIFI_PORTAL_DELAY_MS 60000          
 
 #define MQTT_HOST "146.190.242.159"
 #define MQTT_PORT 3005
@@ -56,3 +56,21 @@
 
 #define MQTT_MAX_COMMAND_BYTES 192
 #define OBSERVATION_ACK_BEEP_ENABLED 1
+
+// Boutons physiques 
+#define BUTTON_1_PIN 35
+#define BUTTON_2_PIN 39
+#define BUTTON_1_ID 1
+#define BUTTON_2_ID 2
+
+// Niveau lu quand le bouton est appuyé
+#define BUTTON_PRESSED_LEVEL LOW
+#define BUTTON_MIN_INTERVAL_MS 250
+
+// Topics MQTT
+#define MQTT_TOPIC_BUTTON "ariane/cgrdl/station01/button"
+#define MQTT_TOPIC_DISPLAY "ariane/cgrdl/station01/display"
+
+// Valeur affichable sur l'OLED (reçue de Grafana)
+#define DISPLAY_VALUE_MIN 0
+#define DISPLAY_VALUE_MAX 100

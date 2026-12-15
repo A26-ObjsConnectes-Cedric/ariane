@@ -10,4 +10,5 @@ public:
 private:
     static bool isTemperatureValid(float value);
     static bool isHumidityValid(float value);
+    static bool isButtonValid(float value);
 };

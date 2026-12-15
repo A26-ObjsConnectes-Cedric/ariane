@@ -17,6 +17,20 @@ String JsonService::toJson(const SensorData &data, String stateName)
     return json;
 }
 
+String JsonService::toButtonJson(const SensorData &data)
+{
+    JsonDocument doc;
+
+    doc["button"] = static_cast<int>(data.getValue());
+    doc["event"] = "pressed";
+    doc["uptime_ms"] = data.getTimestamp();
+
+    String json;
+    serializeJson(doc, json);
+
+    return json;
+}
+
 String JsonService::toAckJson(
     const String &command,
     bool success,
