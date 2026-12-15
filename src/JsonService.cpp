@@ -17,13 +17,15 @@ String JsonService::toJson(const SensorData &data, String stateName)
     return json;
 }
 
-String JsonService::toButtonJson(const SensorData &data)
+String JsonService::toActivityJson(const ActivityMeasurement &measurement)
 {
     JsonDocument doc;
 
-    doc["button"] = static_cast<int>(data.getValue());
-    doc["event"] = "pressed";
-    doc["uptime_ms"] = data.getTimestamp();
+    doc["count"] = measurement.count;
+    doc["window_ms"] = measurement.windowMs;
+    // Arrondi à 2 décimales : 12 appuis / 5 s -> 2.4
+    doc["rate_per_sec"] = round(measurement.ratePerSec * 100.0) / 100.0;
+    doc["uptime_ms"] = measurement.uptimeMs;
 
     String json;
     serializeJson(doc, json);
