@@ -61,10 +61,13 @@
 #include "../include/config/Config.h"
 #include "../include/core/Application.h"
 #include "../include/inputs/DhtInput.h"
+#include "../include/inputs/ButtonInput.h"
 #include "../include/outputs/SerialOutput.h"
 #include "../include/outputs/OledOutput.h"
 #include "../include/outputs/MqttOutput.h"
+#include "../include/outputs/ButtonMqttOutput.h"
 #include "../include/services/DisplayService.h"
+#include "../include/services/DisplayValueService.h"
 #include "../include/tasks/StatusLedTask.h"
 #include "../include/services/SystemStateService.h"
 #include "../include/services/WifiService.h"
@@ -88,6 +91,14 @@ DhtInput dhtHumidityInput(
     "dht22",
     DhtMeasurement::Humidity,
     DHT_INTERVAL_MS);
+
+// Boutons physiques : GPIO 35 (bouton 1) et GPIO 39 (bouton 2).
+ButtonInput buttonInput(
+    "buttons",
+    BUTTON_1_PIN,
+    BUTTON_2_PIN,
+    BUTTON_PRESSED_LEVEL,
+    BUTTON_MIN_INTERVAL_MS);
 
 StatusLedTask statusLed(STATUS_LED_PIN, 500);
 
@@ -114,6 +125,12 @@ DisplayService displayService;
 OledOutput oledOutput(displayService);
 
 MqttOutput mqttOutput(mqttService, systemStateService, MQTT_TOPIC_OBSERVATIONS);
+ButtonMqttOutput buttonMqttOutput(mqttService, MQTT_TOPIC_BUTTON);
+
+DisplayValueService displayValueService(
+    displayService,
+    DISPLAY_VALUE_MIN,
+    DISPLAY_VALUE_MAX);
 
 void mqttCallback(char *topic, byte *payload, unsigned int length)
 {
@@ -121,7 +138,9 @@ void mqttCallback(char *topic, byte *payload, unsigned int length)
     const bool isObservationAck =
         OBSERVATION_ACK_BEEP_ENABLED && strcmp(topic, MQTT_TOPIC_OBSERVATION_ACKS) == 0;
 
-    if (!isCommandTopic && !isObservationAck)
+    const bool isDisplayTopic = strcmp(topic, MQTT_TOPIC_DISPLAY) == 0;
+
+    if (!isCommandTopic && !isObservationAck && !isDisplayTopic)
     {
         Serial.printf("[MQTT] Message ignore : topic inattendu \"%s\"\n", topic);
         return;
@@ -146,6 +165,13 @@ void mqttCallback(char *topic, byte *payload, unsigned int length)
     for (unsigned int i = 0; i < length; i++)
     {
         message += static_cast<char>(payload[i]);
+    }
+
+    // Valeur envoyée par Grafana : validée puis affichée sur l'OLED.
+    if (isDisplayTopic)
+    {
+        displayValueService.handle(message);
+        return;
     }
 
     String commandJson = message;
@@ -188,13 +214,16 @@ void setup()
 #if OBSERVATION_ACK_BEEP_ENABLED
     mqttService.addSubscription(MQTT_TOPIC_OBSERVATION_ACKS);
 #endif
+    mqttService.addSubscription(MQTT_TOPIC_DISPLAY);
     mqttService.begin(mqttCallback);
 
     app.addInput(&dhtTemperatureInput);
+    app.addInput(&buttonInput);
 
     app.addOutput(&serialOutput);
     app.addOutput(&oledOutput);
     app.addOutput(&mqttOutput);
+    app.addOutput(&buttonMqttOutput);
 
     app.begin();
     statusLed.begin();
@@ -203,7 +232,7 @@ void setup()
     dhtHumidityInput.begin();
     app.addInput(&dhtHumidityInput);
 
-    Serial.println("Ariane V11 - Robustesse demarre.");
+    Serial.println("Ariane V12 - Boutons et valeur Grafana demarre.");
 }
 
 void loop()

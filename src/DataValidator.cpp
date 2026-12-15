@@ -15,6 +15,11 @@ bool DataValidator::isValid(const SensorData &data)
         return isHumidityValid(data.getValue());
     }
 
+    if (data.getType() == "button")
+    {
+        return isButtonValid(data.getValue());
+    }
+
     return false;
 }
 
@@ -36,4 +41,10 @@ bool DataValidator::isHumidityValid(float value)
     }
 
     return value >= HUMIDITY_MIN && value <= HUMIDITY_MAX;
+}
+
+bool DataValidator::isButtonValid(float value)
+{
+    // Seuls les boutons 1 et 2 existent.
+    return value == BUTTON_1_ID || value == BUTTON_2_ID;
 }

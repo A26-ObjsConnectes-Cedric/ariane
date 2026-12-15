@@ -26,7 +26,7 @@ bool OledOutput::send(const SensorData &data)
 
     if (!data.getSource().startsWith("dht22"))
     {
-        return false;
+        return true; // donnée qui ne concerne pas l'OLED (ex. bouton) : pas un échec
     }
 
     display.showObservation(data);
