@@ -1,0 +1,245 @@
+[
+    {
+        "id": "tab_sommatif",
+        "type": "tab",
+        "label": "Examen sommatif",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "in_act",
+        "type": "mqtt in",
+        "z": "tab_sommatif",
+        "name": "Recevoir activite",
+        "topic": "ariane/cgrdl/station01/activity",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "fb750257d409f970",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "dbg_act",
+                "fn_act"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_act",
+        "type": "debug",
+        "z": "tab_sommatif",
+        "name": "Activite recue",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "fn_act",
+        "type": "function",
+        "z": "tab_sommatif",
+        "name": "Valider et preparer activite",
+        "func": "// Valide le message d'activite et prepare [fields, tags] pour influxdb out\nconst a = msg.payload;\nconst ok = a\n    && Number.isInteger(a.count) && a.count >= 0\n    && Number.isInteger(a.window_ms) && a.window_ms > 0\n    && typeof a.rate_per_sec === \"number\" && a.rate_per_sec >= 0\n    && Number.isInteger(a.uptime_ms) && a.uptime_ms >= 0;\n\nif (!ok) {\n    node.warn(\"Message d'activite invalide : \" + JSON.stringify(a));\n    return null;\n}\n\nmsg.measurement = \"ariane_activity\";\nmsg.payload = [\n    { count: a.count, window_ms: a.window_ms, rate_per_sec: a.rate_per_sec, uptime_ms: a.uptime_ms },\n    {}\n];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 120,
+        "wires": [
+            [
+                "out_act"
+            ]
+        ]
+    },
+    {
+        "id": "out_act",
+        "type": "influxdb out",
+        "z": "tab_sommatif",
+        "influxdb": "1ecf4d7e8d5a5729",
+        "name": "Ecrire ariane_activity",
+        "measurement": "",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "ariane",
+        "bucket": "ariane",
+        "x": 680,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "http_msg",
+        "type": "http in",
+        "z": "tab_sommatif",
+        "name": "POST /message",
+        "url": "/message",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 260,
+        "wires": [
+            [
+                "fn_msg"
+            ]
+        ]
+    },
+    {
+        "id": "fn_msg",
+        "type": "function",
+        "z": "tab_sommatif",
+        "name": "Valider message",
+        "func": "// Corps recu de Grafana : {\"message\": \"texte\"}.\n// Sortie 1 : valide -> MQTT. Sortie 2 : invalide -> reponse 400.\nlet text = msg.payload && msg.payload.message;\n\nif (typeof text !== \"string\" || text.trim().length === 0 || text.length > 100) {\n    msg.statusCode = 400;\n    msg.payload = { ok: false, error: \"Le message doit etre un texte non vide (100 caracteres max)\" };\n    return [null, msg];\n}\n\nmsg.topic = \"ariane/cgrdl/station01/message\";\nmsg.statusCode = 200;\nmsg.payload = { message: text.trim() };\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 260,
+        "wires": [
+            [
+                "out_msg",
+                "dbg_msg",
+                "resp_msg"
+            ],
+            [
+                "dbg_msg_err",
+                "resp_msg"
+            ]
+        ]
+    },
+    {
+        "id": "out_msg",
+        "type": "mqtt out",
+        "z": "tab_sommatif",
+        "name": "Publier message",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "fb750257d409f970",
+        "x": 670,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "dbg_msg",
+        "type": "debug",
+        "z": "tab_sommatif",
+        "name": "Message envoye a l'ESP32",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 700,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "dbg_msg_err",
+        "type": "debug",
+        "z": "tab_sommatif",
+        "name": "Message refuse",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 660,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "resp_msg",
+        "type": "http response",
+        "z": "tab_sommatif",
+        "name": "Reponse a Grafana",
+        "statusCode": "",
+        "headers": {
+            "content-type": "application/json"
+        },
+        "x": 670,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "fb750257d409f970",
+        "type": "mqtt-broker",
+        "name": "Broker Mqtt",
+        "broker": "mqtt.edwrdl-cedric.com",
+        "port": "3005",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "1ecf4d7e8d5a5729",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": 8086,
+        "protocol": "http",
+        "database": "database",
+        "name": "InfluxDb-Ariane",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "http://146.190.242.159:3002",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "e731e56b998b2f52",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-influxdb": "0.7.0"
+        }
+    }
+]
