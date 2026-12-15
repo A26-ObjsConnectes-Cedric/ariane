@@ -15,9 +15,9 @@ void MqttOutput::begin()
 
 bool MqttOutput::send(const SensorData &data)
 {
-    // Les événements de boutons sont publiés par ButtonMqttOutput, sur leur
+    // Les mesures d'activité sont publiées par ActivityMqttOutput, sur leur
     // propre topic : ce n'est pas une observation du DHT22.
-    if (data.getType() == "button")
+    if (data.getType() == "activity")
     {
         return true;
     }
