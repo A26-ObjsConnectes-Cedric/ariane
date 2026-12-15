@@ -12,6 +12,7 @@
 #define HUMIDITY_MIN 0
 #define HUMIDITY_MAX 100
 
+// LED 
 #define STATUS_LED_PIN 2
 
 #define STATUS_LED_INTERVAL_MS 500
