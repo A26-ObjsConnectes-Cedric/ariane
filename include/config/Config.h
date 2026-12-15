@@ -12,7 +12,6 @@
 #define HUMIDITY_MIN 0
 #define HUMIDITY_MAX 100
 
-// LED 
 #define STATUS_LED_PIN 2
 
 #define STATUS_LED_INTERVAL_MS 500
@@ -41,8 +40,8 @@
 #define MQTT_CLIENT_ID "ariane-station01"
 #define MQTT_RETRY_INTERVAL_MS 5000
 
-#define MQTT_USER "cedric"
-#define MQTT_PASSWORD "Maman2027"
+#define MQTT_USER "cedric"      
+#define MQTT_PASSWORD "Maman2027"  
  
 #define MQTT_TOPIC_OBSERVATIONS "ariane/cgrdl/station01/observations"
 #define MQTT_TOPIC_COMMANDS "ariane/cgrdl/station01/commands"
@@ -58,20 +57,20 @@
 #define MQTT_MAX_COMMAND_BYTES 192
 #define OBSERVATION_ACK_BEEP_ENABLED 1
 
-// Boutons physiques 
-#define BUTTON_1_PIN 35
-#define BUTTON_2_PIN 39
-#define BUTTON_1_ID 1
-#define BUTTON_2_ID 2
 
-// Niveau lu quand le bouton est appuyé
+// Bouton physique 
+#define BUTTON_PIN 35
 #define BUTTON_PRESSED_LEVEL LOW
-#define BUTTON_MIN_INTERVAL_MS 250
+#define BUTTON_DEBOUNCE_MS 30
+
+// Période de mesure de l'activité et plafond de validité (appuis/seconde).
+#define ACTIVITY_WINDOW_MS 5000
+#define ACTIVITY_MAX_RATE_PER_SEC 50.0
 
 // Topics MQTT
-#define MQTT_TOPIC_BUTTON "ariane/cgrdl/station01/button"
-#define MQTT_TOPIC_DISPLAY "ariane/cgrdl/station01/display"
+#define MQTT_TOPIC_ACTIVITY "ariane/cgrdl/station01/activity"
+#define MQTT_TOPIC_MESSAGE "ariane/cgrdl/station01/message"
 
-// Valeur affichable sur l'OLED (reçue de Grafana)
-#define DISPLAY_VALUE_MIN 0
-#define DISPLAY_VALUE_MAX 100
+// Affichage OLED du message reçu (2 lignes de 18 caractères à côté de l'icône)
+#define DISPLAY_LINE_CHARS 18
+#define DISPLAY_MESSAGE_MAX_CHARS 36
