@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include "../models/SensorData.h"
+#include "../models/ActivityMeasurement.h"
 
 
 class JsonService
@@ -9,8 +10,8 @@ class JsonService
 public:
     static String toJson(const SensorData &data, String stateName);
 
-    // Événement de bouton : {"button":2,"event":"pressed","uptime_ms":185320}
-    static String toButtonJson(const SensorData &data);
+    // Mesure d'activité : {"count":12,"window_ms":5000,"rate_per_sec":2.4,"uptime_ms":185320}
+    static String toActivityJson(const ActivityMeasurement &measurement);
 
     static String toAckJson(
         const String &command,
